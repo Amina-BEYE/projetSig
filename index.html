@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html class="client-nojs" lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>Projet SIG</title>
+ <!-- Importation de la bilbiothèque -->
+<link rel="stylesheet" href="./leaflet/leaflet.css">
+<script src="./leaflet/leaflet.js"></script>
+
+<link rel="stylesheet" href="./leaflet/plugins/mesures/src/Leaflet.LinearMeasurement.css">
+<script src="./leaflet/plugins/mesures/src/Leaflet.LinearMeasurement.js"></script>
+<script src="./jquery-3.7.1.min.js"></script>
+
+<style>
+#mymap{
+height:500px
+}
+</style>
+
+
+
+</head>
+
+<body>
+ <!-- Initialisation du conteneur carte -->
+<div id="mymap"> </div>
+
+</body>
+ <!-- Script Leaflet -->
+<script >
+var map=L.map('mymap',{zoom:7,center:[14,-14]});
+//Déclaration du groupe
+var parcelle=L.featureGroup();
+var commune=L.featureGroup();
+//Ajout du groupe parcelle dans le map
+parcelle.addTo(map);
+commune.addTo(map);
+
+
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+L.control.scale().addTo(map);
+L.marker([14,-14]).addTo(map);
+
+L.marker([14,-12.25]).bindTooltip("Marker 2").bindPopup("ça c'est le marqueur numéro2").
+addTo(map);
+
+ map.addControl(new L.Control.LinearMeasurement({
+        unitSystem: 'imperial',
+        color: '#FF0080',
+        type: 'line'
+    }));
+var mongeo={
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nom": "TF 001"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -16.942977207453993,
+              14.75525627221407
+            ],
+            [
+              -16.93946922568233,
+              14.754669078252363
+            ],
+            [
+              -16.938456994073363,
+              14.756756185456297
+            ],
+            [
+              -16.942707288890972,
+              14.757082584590577
+            ],
+            [
+              -16.942977207453993,
+              14.75525627221407
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nom": "TF 002"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -16.944393837710038,
+              14.760344302533326
+            ],
+            [
+              -16.939131001571837,
+              14.759952208248905
+            ],
+            [
+              -16.93717291485791,
+              14.763605416634462
+            ],
+            [
+              -16.943381752717556,
+              14.763018808603832
+            ],
+            [
+              -16.944393837710038,
+              14.760344302533326
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nom": "TF 003"
+      },
+      "geometry": {
+        "coordinates": [
+          -16.94043815323809,
+          14.758623143679685
+        ],
+        "type": "Point"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nom": "TF 004"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -16.939413273665224,
+              14.758570982287495
+            ],
+            [
+              -16.938406374436425,
+              14.757649462283695
+            ],
+            [
+              -16.93608691014063,
+              14.758118916358754
+            ],
+            [
+              -16.937111789713526,
+              14.759666368910615
+            ],
+            [
+              -16.939413273665224,
+              14.758570982287495
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    }
+  ]
+}
+
+L.geoJSON(mongeo).addTo(parcelle);
+
+function traitement(id)
+{
+//var donnees=$("#myform").serializeFormJSON();
+
+commune.clearLayers();
+ $.ajax({
+            url:'api_geo.php?id='+id,
+            type: 'GET',
+            "content-type": "application/json",
+           // "cache-control": "no-cache",
+            //data: donnees,
+            success: function (result) {   
+			
+			L.geoJSON(result).addTo(commune);
+			map.fitBounds(commune.getBounds());
+			
+			
+            },
+            error: function (error) {
+            console.log(error.responseJSON);
+                  
+            }
+    });
+
+
+
+}
+
+
+traitement('*');
+
+</script>
+
+<select onchange="traitement(this.value)">
+
+
+<option value="*">Toutes les communes</option>
+<option value="57">Darou Khoudoss</option>
+<option value="67">Ngandiouf</option>
+<option value="72">Mérina</option>
+</select>
+
+
+</html>
